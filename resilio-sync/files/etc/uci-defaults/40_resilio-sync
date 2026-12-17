@@ -1,0 +1,8 @@
+#!/bin/sh
+# LuCI defaults: initialize UCI section and seed only missing values.
+uci -q get resilio-sync.main.enabled >/dev/null || {
+	uci set resilio-sync.main=resilio
+	uci set resilio-sync.main.enabled='1'
+	uci commit resilio-sync
+}
+exit 0

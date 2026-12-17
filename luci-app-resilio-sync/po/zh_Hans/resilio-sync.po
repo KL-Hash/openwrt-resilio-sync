@@ -1,0 +1,208 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: resilio-sync 3.1.2\n"
+"POT-Creation-Date: \n"
+"PO-Revision-Date: 2026-12-17 00:00+0800\n"
+"Last-Translator: Local repackage\n"
+"Language-Team: Chinese (Simplified Han script)\n"
+"Language: zh_Hans\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: luasrc/controller/resilio-sync.lua
+msgid "Resilio Sync"
+msgstr "Resilio Sync 同步"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Resilio Sync Service"
+msgstr "Resilio Sync 同步服务"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Service status, startup and storage paths. Folder keys, peers and file transfers are managed in the Resilio native WebUI after the service starts."
+msgstr "服务状态、开机启动与存储路径。文件夹密钥、对等节点和文件传输请在服务启动后的 Resilio 原生 WebUI 中管理。"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Service status"
+msgstr "服务状态"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Startup and basic settings"
+msgstr "启动与基础设置"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Start service on boot"
+msgstr "开机时启用服务"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Device name"
+msgstr "设备名称"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Run as user"
+msgstr "运行用户"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Run as group"
+msgstr "运行用户组"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Storage / metadata directory"
+msgstr "存储 / 元数据目录"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Sync root directory"
+msgstr "同步根目录"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Download / cache directory"
+msgstr "下载 / 缓存目录"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Resilio configuration file"
+msgstr "Resilio 配置文件"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "WebUI port"
+msgstr "WebUI 端口"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "WebUI username"
+msgstr "WebUI 用户名"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "WebUI password"
+msgstr "WebUI 密码"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Sync port"
+msgstr "同步端口"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Discovery and relay"
+msgstr "网络发现与中继"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Use relay server"
+msgstr "使用中继服务器"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Use tracker server"
+msgstr "使用 Tracker 服务器"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Search LAN peers"
+msgstr "搜索局域网对等节点"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Use UPnP port mapping"
+msgstr "使用 UPnP 端口映射"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Encrypt LAN traffic"
+msgstr "加密局域网传输数据"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Known hosts"
+msgstr "已知主机"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Manually add peer addresses, one per line: host:port."
+msgstr "手动添加对等节点地址，每行一条：主机:端口。"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Sync storage and limits"
+msgstr "同步存储与限速"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Keep deleted files in sync trash"
+msgstr "删除的文件保留在同步归档中"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Sync trash retention (days)"
+msgstr "同步归档保留天数"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Download limit (KB/s)"
+msgstr "下载限速 KB/s"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "0 means unlimited."
+msgstr "0 表示不限速。"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Upload limit (KB/s)"
+msgstr "上传限速 KB/s"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Folder rescan interval (seconds)"
+msgstr "文件夹重新扫描间隔（秒）"
+
+#: luasrc/model/cbi/resilio-sync/main.lua
+msgid "Log size (MB)"
+msgstr "日志大小 MB"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Start, stop and restart are managed by the procd init script. Folder keys, peers and file transfers are operated in the Resilio WebUI."
+msgstr "启动、停止和重启由 procd 初始化脚本管理。文件夹密钥、对等节点和文件传输请在 Resilio WebUI 中操作。"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Loading service status…"
+msgstr "正在加载服务状态…"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "years"
+msgstr "年"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "months"
+msgstr "月"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "days"
+msgstr "天"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "hours"
+msgstr "小时"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "minutes"
+msgstr "分钟"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "seconds"
+msgstr "秒"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Manage"
+msgstr "管理"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Start"
+msgstr "启动"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Stop"
+msgstr "停止"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Restart"
+msgstr "重启"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "up for"
+msgstr "已运行"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Service is running"
+msgstr "服务运行中"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Service stopped or unavailable"
+msgstr "服务已停止或不可用"
+
+#: luasrc/view/cbi/resilio-sync_status.htm
+msgid "Status request failed"
+msgstr "状态请求失败"

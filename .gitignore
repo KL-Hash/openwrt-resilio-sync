@@ -1,0 +1,11 @@
+# 成品 apk 走 GitHub Release 附件发布，不入库
+bin/
+
+# 专有厂商二进制与私有 glibc 运行库不入 git；按 README「厂商资产溯源」在构建环境就位
+resilio-sync/files/assets/*/rslsync
+resilio-sync/files/assets/*/glibc/
+
+# OpenWrt SDK 编译临时产物
+*.o
+*.a
+.dep/

@@ -1,0 +1,154 @@
+<div class="cbi-section resilio-panel" id="resilio-status-row">
+	<h3 class="cbi-section-title"><%=translate("Service status")%></h3>
+	<p class="cbi-section-descr resilio-description">
+		<%=translate("Start, stop and restart are managed by the procd init script. Folder keys, peers and file transfers are operated in the Resilio WebUI.")%>
+	</p>
+	<div class="resilio-status-head">
+		<span class="resilio-status-badge">
+			<span class="resilio-status-dot" id="resilio-status-dot" aria-hidden="true"></span>
+			<span id="resilio-status" class="resilio-status-text"><%=translate("Loading service status…")%></span>
+		</span>
+		<span class="resilio-status-meta" id="resilio-status-meta"></span>
+	</div>
+	<style>
+		/* Status indicator and layout only; rest follows LuCI default styles. */
+		.resilio-status-head {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			margin: 10px 0;
+		}
+
+		.resilio-status-badge {
+			display: inline-flex;
+			align-items: center;
+			gap: 8px;
+			margin-left: 20px;
+		}
+
+		.resilio-status-dot {
+			display: inline-block;
+			width: 10px;
+			height: 10px;
+			border-radius: 50%;
+			background: #9aa0a6;
+			flex: 0 0 auto;
+		}
+
+		.resilio-panel.is-running .resilio-status-dot,
+		.resilio-status-dot.is-running {
+			background: #2e7d32;
+			box-shadow: 0 0 0 3px rgba(46, 125, 50, 0.18);
+		}
+
+		.resilio-status-meta {
+			color: var(--cbi-section-descr-color, var(--text-secondary, rgba(127, 127, 127, 0.85)));
+			font-size: 0.85rem;
+			line-height: 1.5;
+			margin-left: 20px;
+		}
+	</style>
+	<div class="cbi-section-actions resilio-actions">
+		<a id="resilio-webui-link" class="btn cbi-button-action" href="#" target="_blank" rel="noopener noreferrer"><%=translate("Manage")%></a>
+		<span class="resilio-service-actions">
+			<a class="btn cbi-button-apply" href="<%=luci.dispatcher.build_url("admin","services","resilio-sync","start")%>"><%=translate("Start")%></a>
+			<a class="btn cbi-button-reset" href="<%=luci.dispatcher.build_url("admin","services","resilio-sync","stop")%>"><%=translate("Stop")%></a>
+			<a class="btn cbi-button-action" href="<%=luci.dispatcher.build_url("admin","services","resilio-sync","restart")%>"><%=translate("Restart")%></a>
+		</span>
+	</div>
+</div>
+<%
+	local uci = require("luci.model.uci").cursor()
+	local webui_port = uci:get("resilio-sync", "main", "webui_port") or "8899"
+	if not tonumber(webui_port) then webui_port = "8899" end
+%>
+<script type="text/javascript">
+(function() {
+	var el = document.getElementById('resilio-status');
+	if (!el) { return; }
+	var statusRow = document.getElementById('resilio-status-row');
+	var statusDot = document.getElementById('resilio-status-dot');
+	var statusMeta = document.getElementById('resilio-status-meta');
+	var initialWebuiPort = '<%=webui_port%>';
+
+	function closestMap(node) {
+		while (node && node !== document) {
+			if (node.classList && node.classList.contains('cbi-map')) { return node; }
+			node = node.parentNode;
+		}
+		return null;
+	}
+
+	var mapEl = closestMap(statusRow || el);
+	if (mapEl) { mapEl.classList.add('resilio-map'); }
+
+	function fmtUptime(sec) {
+		sec = Math.max(0, Math.floor(Number(sec) || 0));
+		var y = Math.floor(sec / 31536000); sec %= 31536000;
+		var mo = Math.floor(sec / 2592000); sec %= 2592000;
+		var d = Math.floor(sec / 86400); sec %= 86400;
+		var h = Math.floor(sec / 3600); sec %= 3600;
+		var m = Math.floor(sec / 60); sec %= 60;
+		var s = sec;
+		var parts = [];
+		if (y) { parts.push(y + '<%=translate("years")%>'); }
+		if (mo) { parts.push(mo + '<%=translate("months")%>'); }
+		if (d) { parts.push(d + '<%=translate("days")%>'); }
+		if (h) { parts.push(h + '<%=translate("hours")%>'); }
+		if (m) { parts.push(m + '<%=translate("minutes")%>'); }
+		if (s || parts.length === 0) { parts.push(s + '<%=translate("seconds")%>'); }
+		return parts.join(' ');
+	}
+
+	function setRunning(on) {
+		if (statusRow) { statusRow.classList.toggle('is-running', on); }
+		if (statusDot) { statusDot.classList.toggle('is-running', on); }
+	}
+
+	var statusUrl = '<%=luci.dispatcher.build_url("admin","services","resilio-sync","status")%>';
+	var webuiLink = document.getElementById('resilio-webui-link');
+
+	function setWebuiLink(port) {
+		if (!webuiLink) { return; }
+		port = Number(port) || Number(initialWebuiPort) || 8899;
+		var webuiUrl = window.location.protocol + '//' + window.location.hostname + ':' + port + '/gui/';
+		webuiLink.href = webuiUrl;
+		webuiLink.title = webuiUrl;
+	}
+	setWebuiLink(initialWebuiPort);
+
+	function refresh() {
+		fetch(statusUrl)
+			.then(function(r) { return r.json(); })
+			.then(function(j) {
+				setWebuiLink(j && j.webui_port);
+				var running = !!(j && j.running);
+				setRunning(running);
+				var raw = null;
+				try { raw = j && j.raw ? JSON.parse(j.raw) : null; } catch (e) { raw = null; }
+				if (running) {
+					var meta = '';
+					if (raw && raw.pid) {
+						meta = 'PID ' + raw.pid;
+						if (raw.uptime !== undefined && raw.uptime !== null) {
+							meta += '　·　<%=translate("up for")%> ' + fmtUptime(raw.uptime);
+						}
+					}
+					el.textContent = '<%=translate("Service is running")%>';
+					if (statusMeta) { statusMeta.textContent = meta; }
+				} else {
+					el.textContent = '<%=translate("Service stopped or unavailable")%>';
+					if (statusMeta) { statusMeta.textContent = ''; }
+				}
+			})
+			.catch(function(e) {
+				setRunning(false);
+				el.textContent = '<%=translate("Status request failed")%>: ' + e;
+				if (statusMeta) { statusMeta.textContent = ''; }
+			});
+	}
+
+	refresh();
+	setInterval(refresh, 10000);
+})();
+</script>

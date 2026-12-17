@@ -1,0 +1,94 @@
+#!/bin/sh
+# Generate Resilio sync.conf from UCI. Called by procd init script.
+CFG=${1:-/etc/resilio-sync/sync.conf}
+UCI_CFG=resilio-sync
+
+get() { uci -q get "$UCI_CFG.main.$1" 2>/dev/null; }
+get_bool() { local v; v=$(get "$1"); [ "$v" = "0" ] && echo 0 || echo 1; }
+
+storage=$(get storage || echo /var/lib/resilio-sync)
+sync_root=$(get sync_root || echo /mnt)
+downloads=$(get downloads || echo /mnt)
+user=$(get user || echo root)
+group=$(get group || echo root)
+device_name=$(get device_name || echo "OpenWrt Resilio Sync")
+webui_port=$(get webui_port || echo 8888)
+webui_user=$(get webui_user)
+webui_pass=$(get webui_pass)
+sync_port=$(get sync_port || echo 55555)
+use_relay_raw=$(get_bool use_relay); [ "$use_relay_raw" = "1" ] && use_relay=true || use_relay=false
+use_tracker_raw=$(get_bool use_tracker); [ "$use_tracker_raw" = "1" ] && use_tracker=true || use_tracker=false
+search_lan_raw=$(get_bool search_lan); [ "$search_lan_raw" = "1" ] && search_lan=true || search_lan=false
+use_upnp_raw=$(get_bool use_upnp); [ "$use_upnp_raw" = "1" ] && use_upnp=true || use_upnp=false
+use_sync_trash_raw=$(get_bool use_sync_trash); [ "$use_sync_trash_raw" = "1" ] && use_sync_trash=true || use_sync_trash=false
+lan_encrypt_raw=$(get_bool lan_encrypt); [ "$lan_encrypt_raw" = "1" ] && lan_encrypt=true || lan_encrypt=false
+download_limit=$(get download_limit || echo 0)
+upload_limit=$(get upload_limit || echo 0)
+folder_rescan_interval=$(get folder_rescan_interval || echo 600)
+sync_trash_ttl=$(get sync_trash_ttl || echo 30)
+log_size=$(get log_size || echo 10)
+
+mkdir -p "$storage" "$sync_root" "$downloads" 2>/dev/null || true
+chown "$user:$group" "$storage" "$sync_root" "$downloads" 2>/dev/null || true
+
+hosts=$(uci -q get "$UCI_CFG.main.known_hosts" | tr ' ' '\n')
+
+# Strip characters that would break JSON string literals.
+json_escape() { printf '%s' "$1" | sed 's/["\\]//g'; }
+webui_user=$(json_escape "$webui_user")
+webui_pass=$(json_escape "$webui_pass")
+
+{
+	echo '{'
+	echo "  \"device_name\": \"$device_name\","
+	echo "  \"listening_port\": $sync_port,"
+	echo "  \"storage_path\": \"$storage\","
+	echo "  \"directory_root_policy\": \"belowroot\","
+	echo "  \"directory_root\": \"$sync_root\","
+	echo "  \"files_default_path\": \"$downloads\","
+	echo "  \"use_upnp\": $use_upnp,"
+	echo "  \"lan_encrypt_data\": $lan_encrypt,"
+	echo "  \"sync_trash_ttl\": $sync_trash_ttl,"
+	echo "  \"download_limit\": $download_limit,"
+	echo "  \"upload_limit\": $upload_limit,"
+	echo "  \"folder_rescan_interval\": $folder_rescan_interval,"
+	echo "  \"log_size\": $log_size,"
+	echo '  "shared_folders": ['
+	first=1
+	for host in $hosts; do
+		[ -n "$host" ] || continue
+		[ "$first" = "1" ] || echo ','
+		echo '    {'
+		echo "      \"dir\": \"$sync_root\","
+		echo "      \"use_relay_server\": $use_relay,"
+		echo "      \"use_tracker\": $use_tracker,"
+		echo "      \"search_lan\": $search_lan,"
+		echo "      \"use_sync_trash\": $use_sync_trash,"
+		echo "      \"known_hosts\": [\"$host\"]"
+		echo '    }'
+		first=0
+	done
+	if [ "$first" = "1" ]; then
+		echo '    {'
+		echo "      \"dir\": \"$sync_root\","
+		echo "      \"use_relay_server\": $use_relay,"
+		echo "      \"use_tracker\": $use_tracker,"
+		echo "      \"search_lan\": $search_lan,"
+		echo "      \"use_sync_trash\": $use_sync_trash,"
+		echo '      "known_hosts": []'
+		echo '    }'
+	fi
+	echo '  ],'
+	echo '  "webui": {'
+	echo "    \"listen\": \"0.0.0.0:$webui_port\","
+	if [ -n "$webui_user" ]; then
+		echo "    \"login\": \"$webui_user\","
+	fi
+	if [ -n "$webui_pass" ]; then
+		echo "    \"password\": \"$webui_pass\","
+	fi
+	echo '    "allow_empty_password": false,'
+	echo "    \"dir_whitelist\": [\"$sync_root\", \"$downloads\"]"
+	echo '  }'
+	echo '}'
+} > "$CFG"
