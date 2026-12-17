@@ -96,7 +96,8 @@ cp -r resilio-sync luci-app-resilio-sync <SDK>/package/
 cd <SDK>
 
 # 3. 首次使用先拉取 feeds（面板包依赖 luci-base/host 提供的 po2lmo 等主机工具）
-./scripts/feeds update -a && ./scripts/feeds install -a
+./scripts/feeds update -a
+./scripts/feeds install luci-base luci-lua-runtime
 
 # 4. 编译（先核心；面板包编译时会同时产出面板 apk 和中文翻译 apk）
 make package/resilio-sync/compile -j"$(nproc)" V=s
@@ -110,6 +111,10 @@ ls bin/packages/aarch64_generic/base/*resilio* # arm SDK
 如需作为软件源发布，再执行 `make package/index` 生成 apk 索引。云端复编见
 `.github/workflows/build.yml`：推送 `v*` 标签或手动触发 workflow_dispatch，矩阵自动拉取对应 SDK、
 校验厂商资产、编译并把三件套 apk 上传到 Release。
+
+> 注意：`rslsync` 与 glibc 运行库不入库，干净 clone 的 CI 环境会在「Verify vendor assets」步骤
+> 按 `scripts/prepare-vendor.sh` 的溯源说明中止；需先按「厂商资产溯源」把资产装配到
+> `resilio-sync/files/assets/<arch>/`，云端复编才能继续。
 
 ## 安装到路由器（apk 系统，25.12/iStoreOS）
 
